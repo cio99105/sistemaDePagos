@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage[left=2.5cm,top=3cm,right=2.5cm,bottom=3cm,bindingoffset=0.5cm]{geometry}
+\usepackage{AEDLogica, AEDEspecificacion, AEDTADs}
+\usepackage{caratula}
+
+\title{Sistema de pagos}
+\newcommand{\Tipo}[1]{\mathsf{#1}}
+
+\begin{document}
+	corte \textbf{ES} $\Z$
+	
+	taller \textbf{ES} $\seq{\cha}$
+	
+	prendas \textbf{ES} $\Z$
+	
+	fallas \textbf{ES} $\Z$
+	
+	MontoAPagar \textbf{ES} $\R$
+	\bigskip
+
+	\begin{tad}{Sistema de Pagos}
+		\bigskip
+		\obs{cortes}{\dicc{corte}{\tupla{taller, prendas, fallas}}}
+		
+		\obs{datosEnSistema}{\struct{PrecioUnitario: MontoAPagar}}
+		
+		\bigskip
+		\begin{proc}{sistemaDePagos}
+			{\In cortesEntrantes: \seq{\tupla{corte, taller, prendas}}, precioUnitario: \R}			
+			{\Tipo{Sistema de Pagos}}
+				
+			\requiereCorto{\paraTodo{i}{\mathbb{Z}}{|cortesEntrantes |>i\geq 0}\implicaLuego cortesEntrantes[i].0\geq 0 \land cortesEntrantes[i].2 > 0 \land \paraTodo{j}{\mathbb{Z}}{|cortesEntrantes |>j\geq 0 \land i \neq j}\implicaLuego (cortesEntrantes[i].0 \neq cortesEntrantes[j].0) \land precioUnitario > 0}
+			%me interesa que los cortes entrantes no esten vacios?
+			
+			\asegura{\paraTodo{i}{\mathbb{Z}}{|cortesEntrantes |>i\geq 0}\implicaLuego (conrtesEntrantes[i].0 \in res.cortes \yLuego corteNoTieneFallas(res.cortes[cortesEntrantes[i].0]) \land 	\\
+			cortesEntrantes[i].1 = res.cortes[cortesEntrantes[i].0].0 \land\\ cortesEntrantes[i].2 = res.cortes[cortesEntrantes[i].0].1) \land\\ res.datosEnSistema.PrecioUnitario = precioUnitario \land |res.cortes| = |cortesEntrantes|}
+		\end{proc}
+		
+		\begin{proc}{registrarFallas}
+			{\Inout sistema: \Tipo{Sistema de Pagos}, \In c: corte}
+			{}
+			
+			\requiereCorto{sistema = S0 \land c \in sistema.cortes \yLuego sistema.cortes[c].2 < sistema.cortes[c].1}
+			\asegura{c \in sistema.cortes \yLuego sistema.cortes[c].2 = S0.cortes[c].2+1 \land \\sistema.cortes[c].1 = S0.cortes[c].1 \land sistema.cortes[c].0 = S0.cortes[c].0 \land\\ sistema.datosEnSistema.PrecioUnitario = S0.datosEnSistema.PrecioUnitario \land \paraTodo{co}{corte}{co \in S0.cortes}\implicaLuego (co \in sistema.cortes \land (co \neq c \implica (sistema.cortes[co] = S0.cortes[co]))) \land |S0.cortes| = |sistema.cortes|}
+			
+		\end{proc}
+		
+		\begin{proc}{resumen}
+			{\In sistema: \Tipo{Sistema de Pagos}}
+			{\tupla{\seq{\tupla{corte, fallas}}, MontoAPagar}}
+			
+			\requiereCorto{True}
+			\asegura{res.1 = (prendasTotalesEnSistema(sistema.cortes) -\\ fallasTotalesEnSistema(sistema.cortes))*sistema.datosEnSistema.PrecioUnitario \land |sistema.cortes| = |res.0| \yLuego\\ \paraTodo{t}{\tupla{corte, fallas}}{t \in res.0}\sii (t.0 \in sistema.cortes \yLuego\\ t.1 = sistema.cortes[t.0].2)}
+		\end{proc}
+		
+		\begin{proc}{totalPorTaller}
+			{\In sistema: \Tipo{Sistema de Pagos}, \In t: taller}
+			{\\\tupla{\seq{\tupla{taller, corte, fallas}}, MontoAPagar}}
+			
+			\requiereCorto{\existe{c}{corte}{c \in sistema.cortes \yLuego\\ t = sistema.cortes[c].0}}
+			\aseguraCorto{\paraTodo{tup}{\tupla{taller, corte, fallas}}{tup \in res.0}\sii\\(tup.0 = t \land (tup.1 \in sistema.cortes \yLuego tup.2 = sistema.cortes[tup.1].2 \land tup.0 = sistema.cortes[tup.1].0)) \\\land res.1 = (totalPrendasPorTaller(sistema, t) - totalFallasPorTaller(sistema,t))*sistema.datosEnSistema.PrecioUnitario \land \paraTodo{i,j}{\Z}{|res.0|<i,j\geq 0 \land i \neq j}\implicaLuego (res.0[i] \neq res.0[j])}
+		\end{proc}
+		
+		\pred{corteNoTieneFallas}
+		{corte: \tupla{taller, prendas, fallas}}
+		{corte.2 = 0}
+		
+		\aux{totalPrendasPorTaller}
+		{sistema: \Tipo{Sistema de Pagos},t: taller}
+		{prendas}
+		{(\paraTodo{c}{corte} {\sum_{c \in sistema.cortes}^{} \IfThenElse{{sistema.cortes[c].0 = t}}{sistema.cortes[c].1}{0})}}
+		
+		\aux{totalFallasPorTaller}
+		{sistema: \Tipo{Sistema de Pagos},t: taller}
+		{prendas}
+		{(\paraTodo{c}{corte}{\sum_{c \in sistema.cortes}^{}\\ {\IfThenElse{{sistema.cortes[c].0 = t}}{sistema.cortes[c].2}{0})}}}
+		
+		\aux{prendasTotalesEnSistema}
+		{cortes: \dicc{corte}{\tupla{taller,prendas.fallas}}}
+		{prendas}
+		{\paraTodo{c}{corte}{c \in cortes}\implicaLuego(\sum_{1}^{|cortes|} cortes[c].1)}
+		
+		\aux{fallasTotalesEnSistema}
+		{cortes: \dicc{corte}{\tupla{taller,prendas.fallas}}}
+		{prendas}
+		{\paraTodo{c}{corte}{\sum_{c \in cortes}^{} cortes[c].2}}
+	
+	\end{tad}
+\end{document}
