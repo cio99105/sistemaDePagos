@@ -35,7 +35,7 @@ public class main {
 
   sistemaDePagos sistem = new sistemaDePagos(cortesEntrantes, talleresEntrantes);
   int op = 0;
-  while (op != 6){
+  while (op != 8){
 
    op = menu(scn_c);
    switch(op){
@@ -59,8 +59,13 @@ public class main {
         String resumen = sistem.resumen();
         System.out.println(resumen);
         break;
+    case 6:
+        String resumenPorTaller = sistem.resumenPorTaller();
+        System.out.println(resumenPorTaller);
+        break;
     default:
         System.out.println("Saliendo");
+        op = 8;
         break;
    }
   }
@@ -72,10 +77,12 @@ public class main {
 
   System.out.println("Ingrese la cantidad de prendas que tiene el corte");
   int cantPrendas = scn_c.nextInt();
+  System.out.println("Ingrese el precio unitario del corte");
+  int precioU = scn_c.nextInt();
   System.out.println("Ingrese una breve descripción del corte");
   scn_c.nextLine();
   String descripcion = scn_c.nextLine();
-  corte nuevCorte = new corte(cantPrendas, descripcion,"",id);
+  corte nuevCorte = new corte(cantPrendas, descripcion,"",id,precioU);
 
   return nuevCorte;
  }
@@ -99,7 +106,8 @@ public class main {
   System.out.println("-3.- registrarFallas       -");
   System.out.println("-4.- asignarCorte          -");
   System.out.println("-5.- resumen               -");
-  System.out.println("-6.- salir                 -");
+  System.out.println("-6.- resumenPorTaller      -");
+  System.out.println("-7.- salir                 -");
   System.out.println("----------------------------");
 
   int op = scn_c.nextInt();
@@ -110,11 +118,13 @@ public class main {
 
   System.out.println("Ingrese la cantidad de prendas que tiene el corte");
   int cantPrendas = scn_c.nextInt();
+  System.out.println("Ingrese el precio unitario del corte");
+  int precioU = scn_c.nextInt();
   System.out.println("Ingrese una breve descripción del corte");
   scn_c.nextLine();
   String descripcion = scn_c.nextLine();
 
-  sistem.agregarCorte(cantPrendas, descripcion,"",sistem.obtenercantidadCortes()+1);
+  sistem.agregarCorte(cantPrendas, descripcion,"",sistem.obtenercantidadCortes()+1,precioU);
  }
  private static void interfazAgregarTaller(Scanner scn_c, sistemaDePagos sistem){
 

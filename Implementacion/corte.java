@@ -1,45 +1,71 @@
 package Implementacion;
 
-public class corte{
+public class corte {
+
+    private int cantidadPrendas;
+    private int id;
+    private String descripcion;
+    private String estado;
+    private String nombreTallerActual;
+    private int fallas;
+    private int precioUnitario;
+
+    public corte(int cantidadPrendas, String descripcion, String estado, int id, int precioUnitario) {
+
+        this.cantidadPrendas = cantidadPrendas;
+        this.descripcion = descripcion;
+        this.estado = estado;
+        fallas = 0;
+        this.id = id;
+        this.precioUnitario = precioUnitario;
+    }
+
+    /////////////////////////////////////////////
+    // Metodos que modifican la clase
+
+    public void asignarTallerActual(String taller) {
+
+        this.nombreTallerActual = taller;
+    }
+
+    public void registrarFallas(int fallas) {
+
+        this.fallas += fallas;
+    }
+
+    /////////////////////////////////////////////////////////////////////
+    // Metodos que no modifican la clase
+    public String obtenerNombreTallerActual() {
+
+        return nombreTallerActual;
+    }
     
- private int cantidad;
- private int id;
- private String descripcion;
- private String estado;
- private String nombreTallerActual;
- private int fallas;
+    public int obtenerCostoFabricacion(){
 
- public corte(int cantidad, String descripcion, String estado, int id){
+     int prendasSinFallas = (cantidadPrendas - fallas);
+     return prendasSinFallas*precioUnitario;
+    }
 
-  this.cantidad = cantidad;
-  this.descripcion = descripcion;
-  this.estado = estado;
-  fallas = 0;
-  this.id = id;
- }
- public String obtenerNombreTallerActual(){
+    public int id() {
 
-  return nombreTallerActual;
- }
- public void asignarTallerActual(String taller){
+        return id;
+    }
 
-  this.nombreTallerActual = taller;
- }
+    public String descripcion() {
 
- public void registrarFallas(int fallas){
+        return descripcion;
+    }
 
-  this.fallas += fallas;
- }
- public int id(){
+    public int fallas() {
 
-  return id;
- }
- public String descripcion(){
+        return fallas;
+    }
+    public int obtenerPrecioU(){
 
-  return descripcion;
- }
- public int fallas(){
+     return precioUnitario;
+    }
+    public int obtenerCantPrendas(){
 
-  return fallas;
- }
+     return cantidadPrendas;
+    }
 }
