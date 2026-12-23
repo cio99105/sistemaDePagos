@@ -94,4 +94,9 @@ public class taller implements ubicacion {
 
     return resumen;
   }
+
+  public String obtenerTipo(){
+
+    return tipoTaller;
+  }
 }

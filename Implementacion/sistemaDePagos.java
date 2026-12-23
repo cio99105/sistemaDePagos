@@ -119,4 +119,15 @@ public class sistemaDePagos {
       }
       return null;
    }
+
+   public ArrayList<String> obtenerNombreTalleres(){
+
+    ArrayList<String> nombreTalleres = new ArrayList<>();
+
+    for (taller t: talleresDisponibles){
+
+     nombreTalleres.add(t.obtenerNombre());
+    }
+    return nombreTalleres;
+   }
 }
